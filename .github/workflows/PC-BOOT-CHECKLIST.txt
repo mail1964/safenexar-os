@@ -1,0 +1,26 @@
+Safenexar OS — Direct PC Boot Checklist
+=======================================
+Image Filename : safenexar-pc-boot-amd64.iso
+Debian Suite   : trixie (amd64)
+Bootloaders    : UEFI (grub-efi) + Legacy BIOS (syslinux)
+Volume Label   : SAFENEXAR_OS
+Live Session   : user=safenexar | host=safenexar-os | autologin=yes
+Extra Options  : toram=off | persistence=off | installer=calamares
+
+Step 1: Build the bootable ISO (Debian / Ubuntu / WSL2 host)
+  sudo apt-get update && sudo apt-get install -y live-build xorriso zstd python3 squashfs-tools
+  python3 build_safenexar_iso.py --suite trixie
+
+Step 2: Verify integrity before flashing
+  cd build/iso && sha256sum -c safenexar-pc-boot-amd64.iso.sha256
+
+Step 3: Flash to an 8 GB+ USB drive
+  - Windows (Rufus): Select safenexar-pc-boot-amd64.iso, choose "Write in DD Image mode"
+  - Multi-boot (Ventoy): Copy safenexar-pc-boot-amd64.iso onto the Ventoy USB partition
+  - Linux CLI (dd): sudo dd if="build/iso/safenexar-pc-boot-amd64.iso" of=/dev/sdX bs=4M conv=fsync status=progress && sync
+
+Step 4: Boot directly on a PC
+  1. Plug in the USB drive and power on the PC.
+  2. Press the one-time boot menu key (Dell/Lenovo: F12, HP: F9, ASUS: F8/Esc, Acer: F12/F2).
+  3. If the PC blocks booting, temporarily disable Secure Boot in UEFI/BIOS settings.
+  4. Select the USB drive to boot directly into Safenexar OS.
