@@ -1,0 +1,32 @@
+name: Build Safenexar OS ISO
+
+on:
+  workflow_dispatch:  # Adds a manual "Run workflow" button on GitHub
+
+permissions:
+  contents: write     # Required to upload the ISO to Releases
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install live-build and ISO tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build xorriso zstd python3-cryptography
+
+      - name: Build Safenexar ISO
+        run: |
+          sudo python3 build_safenexar_iso.py --suite bookworm
+
+      - name: Upload ISO to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-${{ github.run_number }}
+          name: Safenexar OS Live ISO (Build ${{ github.run_number }})
+          files: |
+            build/iso/safenexar-os-live-amd64.iso
+            build/iso/safenexar-os-live-amd64.iso.sha256
